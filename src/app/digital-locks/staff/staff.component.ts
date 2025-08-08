@@ -1,11 +1,11 @@
 import { Component, ElementRef, InjectionToken, OnInit, TemplateRef, viewChild, ViewChild } from '@angular/core';
 import { BreadcrumbComponent } from '@shared/components/breadcrumb/breadcrumb.component';
-import { CommonModule, DatePipe, NgClass } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatOptionModule, MatRippleModule } from '@angular/material/core';
+import { MatNativeDateModule, MatOptionModule, MatRippleModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -18,7 +18,7 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { SelectionModel } from '@angular/cdk/collections';
 import { Subject, take } from 'rxjs';
-import { MatSnackBar, MatSnackBarHorizontalPosition, MatSnackBarVerticalPosition } from '@angular/material/snack-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { TableExportUtil } from '@shared';
 import { LocksService } from 'app/service/locks.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -26,6 +26,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from 'app/service/notification.service';
 import { FeatherIconsComponent } from '@shared/components/feather-icons/feather-icons.component';
 import { NgSelectModule } from '@ng-select/ng-select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 
 @Component({
   selector: 'app-staff',
@@ -46,12 +47,13 @@ import { NgSelectModule } from '@ng-select/ng-select';
     MatCheckboxModule,
     MatTableModule,
     MatSortModule,
-    NgClass,
     NgSelectModule,
     MatRippleModule,
     MatMenuModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
+    MatDatepickerModule,
+    MatNativeDateModule 
   ],
   templateUrl: './staff.component.html',
   styleUrl: './staff.component.scss'
@@ -64,7 +66,7 @@ export class StaffComponent implements OnInit{
     { def: 'email', label: 'Email', type: 'email', visible: true },
     { def: 'phoneNumber', label: 'Phone', type: 'text', visible: true },
     { def: 'roles', label: 'Roles', type: 'text', visible: true },
-    { def: 'createdAt', label: 'Created', type: 'text', visible: true },
+    { def: 'createdAt', label: 'Created', type: 'text', visible: true},
     { def: 'status', label: 'Status', type: 'text', visible: true },
     { def: 'actions', label: 'Actions', type: 'actionBtn', visible: true },
 
@@ -108,7 +110,9 @@ export class StaffComponent implements OnInit{
     roles: new FormControl(''),
     status: new FormControl(''),
     department: new FormControl(''),
-    designation: new FormControl('')
+    designation: new FormControl(''),
+    gender: new FormControl(''),
+    dob: new FormControl('')
    })
   }
 
@@ -153,7 +157,7 @@ export class StaffComponent implements OnInit{
   addNew(){ 
     this.selectedStaff = {}
     this.staffForm.reset();
-    this.openedModal = this.modal.open(this.UserModal, {size:'md'});
+    this.openedModal = this.modal.open(this.UserModal, {size:'md',windowClass: 'modal-md-lg'});
   }
 
   getUsers(){
@@ -169,16 +173,12 @@ export class StaffComponent implements OnInit{
 
 
   saveUser(){
-    let add = {
-      ...this.staffForm.value,
-      // employeeCode: '1001'
-    } 
-    let edit = {
-      ...this.staffForm.value,
-      id: this.selectedStaff.id
+    const payload = {
+      ...this.staffForm.value
     }
-
-    const payload = this.selectedStaff.id ? edit : add;
+    if(this.selectedStaff?.id){
+      payload.id = this.selectedStaff.id
+    }
     this.lockService.saveStaff(payload).pipe(take(1)).subscribe({
       next:(res)=>{
         const action = this.selectedStaff.id ? 'Updated' : 'Added';
@@ -197,7 +197,7 @@ export class StaffComponent implements OnInit{
     this.staffForm.patchValue(data);
     this.selectedStaff = data;
     console.log("this.selectedStaff", this.selectedStaff);
-    this.openedModal = this.modal.open(this.UserModal,{size:'md'});
+    this.openedModal = this.modal.open(this.UserModal,{size:'md',windowClass: 'modal-md-lg'});
   }
 
   clientDocumentFile:any;
@@ -223,21 +223,6 @@ export class StaffComponent implements OnInit{
 
  }
 
-
-  showNotification(
-    colorName: string,
-    text: string,
-    placementFrom: MatSnackBarVerticalPosition,
-    placementAlign: MatSnackBarHorizontalPosition
-  ) {
-    this.snackBar.open(text, '', {
-      duration: 2000,
-      verticalPosition: placementFrom,
-      horizontalPosition: placementAlign,
-      panelClass: colorName,
-    });
-  }
-
   exportExcel() {
     const exportData = this.dataSource.filteredData.map((x) => ({
       LockId: x.lockId,
@@ -248,29 +233,6 @@ export class StaffComponent implements OnInit{
     TableExportUtil.exportToExcel(exportData, 'Lock-Devices');
   }
 
-  isAllSelected() {
-    return this.selection.selected.length === this.dataSource.data.length;
-  }
-
-  masterToggle() {
-    this.isAllSelected()
-      ? this.selection.clear()
-      : this.dataSource.data.forEach((row) => this.selection.select(row));
-  }
-
-  removeSelectedRows() {
-    const totalSelect = this.selection.selected.length;
-    this.dataSource.data = this.dataSource.data.filter(
-      (item) => !this.selection.selected.includes(item)
-    );
-    this.selection.clear();
-    this.showNotification(
-      'snackbar-danger',
-      `${totalSelect} Record(s) Deleted Successfully...!!!`,
-      'bottom',
-      'center'
-    );
-  }
   onContextMenu(event: MouseEvent, item: any) {
     event.preventDefault();
     this.contextMenuPosition = {

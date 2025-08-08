@@ -80,22 +80,7 @@
           </div>
           <div class="overflow-auto">
             <div class="responsive_table">
-              <table mat-table [dataSource]="dataSource" matSort class="mat-cell advance-table">
-                <!-- Checkbox Column -->
-                <ng-container matColumnDef="select">
-                  <mat-header-cell *matHeaderCellDef>
-                    <mat-checkbox (change)="$event ? masterToggle() : null"
-                      [checked]="selection.hasValue() && isAllSelected()" color="primary"
-                      [indeterminate]="selection.hasValue() && !isAllSelected()" [ngClass]="'tbl-checkbox'">
-                    </mat-checkbox>
-                  </mat-header-cell>
-                  <mat-cell *matCellDef="let row">
-                    <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selection.toggle(row) : null"
-                      [checked]="selection.isSelected(row)" [ngClass]="'tbl-checkbox'" color="primary">
-                    </mat-checkbox>
-                  </mat-cell>
-                </ng-container>
-                
+              <table mat-table [dataSource]="dataSource" matSort class="mat-cell advance-table">            
                 @for (column of columnDefinitions; track column) {
                 <!-- Skip rendering if column.label is "select" or "action" -->
                 @if (column.type === 'check' || column.type === 'actionBtn') {
@@ -117,13 +102,13 @@
                     </ng-container>
 
                   }@else if(column.def === 'createdAt'){
-                      <ng-container [matColumnDef]="column.def">
-                      <mat-header-cell *matHeaderCellDef mat-sort-header>
+                      <ng-container [matColumnDef]="column.def" >
+                      <mat-header-cell *matHeaderCellDef mat-sort-header >
                         <span class="truncate-text">{{ column.label }}</span>
                       </mat-header-cell>
                       <mat-cell *matCellDef="let row" (contextmenu)="onContextMenu($event, row)">
                         <span class="mobile-label">{{ column.label }}:</span>
-                        <span class="truncate-text" [matTooltip]="row[column.def]  | date:'d MMM y'">{{ row[column.def] | date:'d MMM y' }}</span>
+                        <span class="truncate-text" [matTooltip]="row[column.def]  | date:'d MMM YYYY, h:mm a'" >{{ row[column.def] | date:'d MMM YYYY, h:mm a' }}</span>
                       </mat-cell>
                     </ng-container>
                   }
@@ -134,6 +119,9 @@
                       </mat-header-cell>
                       <mat-cell *matCellDef="let row" (contextmenu)="onContextMenu($event, row)">
                         <span class="mobile-label">{{ column.label }}:</span>
+                        <mat-icon *ngIf="column.def === 'fullName'" class="tbl-icon material-icons-outlined col-red" matTooltip="Name">person</mat-icon>
+                        <mat-icon *ngIf="column.def === 'email'" class="tbl-icon material-icons-outlined col-green" matTooltip="Name">email</mat-icon>
+                        <mat-icon *ngIf="column.def === 'phoneNumber'" class="tbl-icon material-icons-outlined col-blue" matTooltip="Name">phone</mat-icon>
                         <span class="truncate-text" [matTooltip]="row[column.def]">{{ row[column.def] }}</span>
                       </mat-cell>
                     </ng-container>
@@ -192,105 +180,114 @@
     </div>
     <div class="modal-body">
         <form [formGroup]="staffForm">
-          <div class="row">
-            <div class="col-6">
-              <label for="name">Department</label>
-              <!-- <input type="text" class="form-control" formControlName="department" placeholder="Name"> -->
-               <ng-select
-                [items]="['HR','Operation','Audit']"
-                [multiple]="false"
-                bindLabel="label"
-                bindValue="value"
-                formControlName="department"
-                placeholder="Select Department"
-                >
-              </ng-select>
-               @if (staffForm.get('department')?.touched && staffForm.get('department')?.hasError('required')) {
-                  <p class="hasError">
-                  Department is required*
-                </p>
-                }
-            </div>
-             <div class="col-6">
-              <label for="name">Designation</label>
-              <!-- <input type="text" class="form-control" formControlName="designation" placeholder="Email"> -->
-               <ng-select
-                [items]="['HK','FOE']"
-                [multiple]="false"
-                bindLabel="label"
-                bindValue="value"
-                formControlName="designation"
-                placeholder="Select Designation"
-                >
-              </ng-select>
-              @if (staffForm.get('designation')?.touched) {
-                @if (staffForm.get('designation')?.hasError('required')) {
-                  <p class="hasError">Designation is required*</p>
-                }
-              }
-            </div>
-            <div class="col-6 mt-2">
-              <label for="name">Name</label>
-              <input type="text" class="form-control" formControlName="fullName" placeholder="Name">
-               @if (staffForm.get('fullName')?.touched && staffForm.get('fullName')?.hasError('required')) {
-                  <p class="hasError">
-                  Name is required*
-                </p>
-                }
-            </div>
-             <div class="col-6 mt-2">
-              <label for="name">Email</label>
-              <input type="text" class="form-control" formControlName="email" placeholder="Email">
-              @if (staffForm.get('email')?.touched) {
-                @if (staffForm.get('email')?.hasError('required')) {
-                  <p class="hasError">Email is required*</p>
-                }
-                @if (staffForm.get('email')?.hasError('email')) {
-                  <p class="hasError">Please enter a valid email address*</p>
-                }
-              }
-            </div>
-            <div class="col-12 mt-2">
-              <label for="name">Phone</label>
-              <input type="number" class="form-control" formControlName="phoneNumber" placeholder="Phone">
-                @if (staffForm.get('phoneNumber')?.touched) {
-                  @if (staffForm.get('phoneNumber')?.hasError('required')) {
-                    <p class="hasError">Phone is required*</p>
-                  }
-                  @if (staffForm.get('phoneNumber')?.hasError('pattern')) {
-                    <p class="hasError">Phone must be a 10-digit number*</p>
-                  }
-                }
-            </div>
-            <div class="col-9 mt-2">
-              <label for="roles">Roles</label>
-              <ng-select
-                [items]="['Admin','Sales','HR','HK']"
-                [multiple]="true"
-                bindLabel="label"
-                bindValue="value"
-                formControlName="roles"
-                placeholder="Select Roles"
-                >
-              </ng-select>
-                @if(staffForm.get('roles')?.touched && staffForm.get('roles')?.hasError('required')){
-                <p class="hasError">
-                  Roles is required*
-                </p>
-                }
-            </div>
-            <div class="col-3 mt-4">
-              <label class="custom-checkbox mt-1">
-                <input type="checkbox" formControlName="status" />
-                <span class="checkmark"></span>
-                Active
-              </label>
-            </div>
+            <div class="row">
 
+              <div class="col-6">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>Department</mat-label>
+                  <mat-select formControlName="department">
+                    <mat-option *ngFor="let dept of ['HR', 'Operation', 'Audit']" [value]="dept">{{ dept }}</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="staffForm.get('department')?.touched && staffForm.get('department')?.hasError('required')">
+                    Department is required*
+                  </mat-error>
+                </mat-form-field>
+              </div>
 
+              <div class="col-6">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>Designation</mat-label>
+                  <mat-select formControlName="designation">
+                    <mat-option *ngFor="let desg of ['HK', 'FOE']" [value]="desg">{{ desg }}</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="staffForm.get('designation')?.touched && staffForm.get('designation')?.hasError('required')">
+                    Designation is required*
+                  </mat-error>
+                </mat-form-field>
+              </div>
 
-          </div>
-        </form>
+              <div class="col-6 mt-4">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>Full Name</mat-label> 
+                  <input matInput formControlName="fullName" placeholder="Name" />
+                  <mat-icon matSuffix>person</mat-icon>
+                  <mat-error *ngIf="staffForm.get('fullName')?.touched && staffForm.get('fullName')?.hasError('required')">
+                    Name is required*
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-6 mt-4">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>Email</mat-label>
+                  <input matInput formControlName="email" placeholder="Email" />
+                  <mat-icon matSuffix>email</mat-icon>
+                  <mat-error *ngIf="staffForm.get('email')?.touched && staffForm.get('email')?.hasError('required')">
+                    Email is required*
+                  </mat-error>
+                  <mat-error *ngIf="staffForm.get('email')?.hasError('email')">
+                    Please enter a valid email address*
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-6 mt-4">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>Gender</mat-label>
+                  <mat-select formControlName="gender">
+                    <mat-option *ngFor="let g of ['Male', 'Female', 'Other']" [value]="g">{{ g }}</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="staffForm.get('gender')?.touched && staffForm.get('gender')?.hasError('required')">
+                    Gender is required*
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-6 mt-4">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>DOB</mat-label>
+                  <input matInput [matDatepicker]="picker" formControlName="dob" placeholder="Select Date of Birth">
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                  <mat-error *ngIf="staffForm.get('dob')?.touched && staffForm.get('dob')?.hasError('required')">
+                    DOB is required*
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-6 mt-4">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>Phone</mat-label>
+                  <input matInput type="number" formControlName="phoneNumber" placeholder="Phone">
+                  <mat-icon matSuffix>phone</mat-icon>
+                  <mat-error *ngIf="staffForm.get('phoneNumber')?.touched && staffForm.get('phoneNumber')?.hasError('required')">
+                    Phone is required*
+                  </mat-error>
+                  <mat-error *ngIf="staffForm.get('phoneNumber')?.hasError('pattern')">
+                    Phone must be a 10-digit number*
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-6 mt-4">
+                <mat-form-field appearance="outline" class="mat-form-field-compact w-100">
+                  <mat-label>Roles</mat-label>
+                  <mat-select formControlName="roles" multiple>
+                    <mat-option *ngFor="let role of ['Admin','Sales','HR','HK']" [value]="role">{{ role }}</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="staffForm.get('roles')?.touched && staffForm.get('roles')?.hasError('required')">
+                    Roles is required*
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-12 custom-checkbox mt-2 d-flex justify-content-end">
+                <mat-checkbox formControlName="status">Active</mat-checkbox>
+              </div>
+
+            </div>
+          </form>
+
     </div>
     <div class="modal-footer">
       <button type="button" class="btn btn-outline-danger" (click)="modal.close('close click')">Close</button>
