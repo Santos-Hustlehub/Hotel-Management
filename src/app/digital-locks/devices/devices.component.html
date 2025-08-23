@@ -117,7 +117,7 @@
                       </mat-header-cell>
                       <mat-cell *matCellDef="let row" (contextmenu)="onContextMenu($event, row)">
                         <span class="mobile-label">{{ column.label }}:</span>
-                        <span class="truncate-text">{{ row[column.def] }}</span>
+                        <span class="truncate-text" [matTooltip]="row[column.def]">{{ row[column.def] }}</span>
                       </mat-cell>
                     </ng-container>
                   }
@@ -142,6 +142,10 @@
                         <button mat-icon-button class="col-red" color="warn" matTooltip="Create Password" (click)="$event.stopPropagation()" (click)="openDevicePasswordCteateModal(row)"
                         class="tbl-action-btn">
                         <app-feather-icons [icon]="'edit'" [class]="'tbl-fav-edit'"></app-feather-icons>
+                        </button>
+                        <button mat-icon-button class="col-red" color="warn col-orange" matTooltip="Add Listing" (click)="$event.stopPropagation()" 
+                        class="tbl-action-btn" (click)="openEditListingLockData(row)">
+                         <span class="material-symbols-outlined">edit_note</span>
                         </button>
                         <!-- <button mat-icon-button color="accent" (click)="$event.stopPropagation()" (click)="deleteItem(row)"
                         class="tbl-action-btn">
@@ -301,6 +305,35 @@
          (click)="saveDevicePassword()"><i class="fa fa-check" *ngIf="!loading"></i> Save</button>
     </div>
   </ng-template>
+
+  <ng-template #openEditListingLockDataModal let-modal>
+  <div class="modal-header d-b">
+      <h4 class="modal-title pull-left" id="modal-basic-title">Select Listing</h4>
+      <button type="button" class="close pull-right" aria-label="Close" (click)="modal.dismiss('Cross click')">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="mdal-body">
+      <div class="row">
+        <div class="col-12">
+          <ng-select 
+            [items]="listingList"
+            [(ngModel)]="selectedListing"
+            [closeOnSelect]="true"
+            [hideSelected]="true"
+            bindLabel="externalListingName"
+            [multiple]="false"
+            class="form-control">
+          </ng-select>
+
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-danger" (click)="modal.close('close click')">Close</button>
+      <button type="submit" class="btn btn-info ladda-button " (click)="saveListingLockData()"><i class="fa fa-check"></i> Save</button>
+    </div>
+</ng-template>
 
 
 <!-- <ng-template #DeviceCreatePasswordModal let-modal>

@@ -46,6 +46,9 @@ export class LocksService {
   addPasscode(data:any){
     return this.http.post(this.API_URL + "ttlock/add-passcode", data);
   }
+  saveLockPasscode(data:any){
+    return this.http.post(this.API_URL + "ttlock/saveLockPasscode", data);
+  }
   getUnlockRecords(data:any){
     return this.http.post(this.API_URL + "ttlock/getUnlockRecords", data);
   }
@@ -66,5 +69,14 @@ export class LocksService {
   }
   getStaff(){
     return this.http.get(this.API_URL + "ttlock/getStaff");
+  }
+  getReservations(){
+    return this.http.get(this.API_URL + "hw/getReservations");
+  }
+  getListings(){
+    return this.http.get(this.API_URL + "hw/getListings");
+  }
+  saveLockData(data:any){
+    return this.http.post(this.API_URL + "ttlock/saveLockData", data);
   }
 }

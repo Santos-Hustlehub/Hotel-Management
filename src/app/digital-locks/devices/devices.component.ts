@@ -35,6 +35,7 @@ import { NotificationService } from 'app/service/notification.service';
 import { TableExportUtil } from '@shared';
 import { LoaderComponent } from '@shared/additional/loader/loader.component';
 import { SnackbarComponent } from '@shared/additional/snackbar/snackbar.component';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 type Direction = 'ltr' | 'rtl';
 
@@ -64,6 +65,7 @@ type Direction = 'ltr' | 'rtl';
         MatMenuModule,
         MatPaginatorModule,
         DatePipe,
+        NgSelectModule,
         // SnackbarComponent
         LoaderComponent
         // NgbModal
@@ -76,7 +78,7 @@ export class DevicesComponent implements OnInit{
   columnDefinitions = [
     { def: 'select', label: 'Checkbox', type: 'check', visible: true },
     { def: 'id', label: 'ID', type: 'text', visible: false },
-    { def: 'lockId', label: 'Lock Id', type: 'text', visible: true },
+    { def: 'listingname', label: 'Listing', type: 'text', visible: true },
     { def: 'lockName', label: 'Device Name', type: 'text', visible: true },
     { def: 'lockAlias', label: 'Alias', type: 'text', visible: true },
     { def: 'timezoneRawOffset', label: 'Time Zone', type: 'text', visible: true },
@@ -92,6 +94,7 @@ export class DevicesComponent implements OnInit{
   passwordCreateForm: any = FormGroup;
 
   loading:boolean = false;
+  selectedListing: any;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -100,6 +103,8 @@ export class DevicesComponent implements OnInit{
   @ViewChild('DeviceLogsModal', { static: true }) DeviceLogsModal!: TemplateRef<any>;
   @ViewChild('DevicePasswordListModal', { static: true }) DevicePasswordListModal!: TemplateRef<any>;
   @ViewChild('DeviceCreatePasswordModal',{ static: true }) DeviceCreatePasswordModal!: TemplateRef<any>;
+  @ViewChild('openEditListingLockDataModal', {static: true}) openEditListingLockDataModal!: TemplateRef<any>;
+
 
 
   allPasswordList: any;
@@ -111,6 +116,13 @@ export class DevicesComponent implements OnInit{
   selectedEndDate: any;
   openedModal: any;
   selectedDeviceLockID: any;
+  SelectedListingId: any;
+  selectedListingName: any;
+  selectedLockId: any;
+  listingList: any;
+  listingName: any;
+  SelectedLockId: any;
+  lockData: any;
 
   constructor(
     private lockService: LocksService,
@@ -132,6 +144,7 @@ export class DevicesComponent implements OnInit{
 
    ngOnInit() {
     this.loadData();
+    this.getListing();
     this.passwordCreateForm = new FormGroup({
       keyboardPwdName: new FormControl(''),
       keyboardPwd: new FormControl(''),
@@ -167,7 +180,8 @@ export class DevicesComponent implements OnInit{
   loadData() {
     this.lockService.locks().subscribe({
       next: (data:any) => {
-        this.dataSource.data = data['list'];
+        this.dataSource.data = data;
+        this.lockData = data;
         console.log("log Devices::", this.dataSource.data);
         this.isLoading = false;
         this.refreshTable();
@@ -296,9 +310,52 @@ export class DevicesComponent implements OnInit{
           'success'
         );
         this.openedModal.close();
+        this.passwordCreateForm.value = '';
       }
 				this.loading = false;
         // this.openedModal.close();
+      },
+      error:(err)=>console.log(err)
+    })
+  }
+
+  getListing(){
+    this.lockService.getListings().pipe(take(1)).subscribe({
+      next:(res:any)=>{
+        this.listingList = res.data;
+        console.log("listingList::", this.listingList);
+        this.refreshTable();
+      },
+      error:(err)=>console.log(err)
+    })
+  }
+
+  openEditListingLockData(data:any){
+    if (this.openEditListingLockDataModal) {
+     this.openedModal =  this.modal.open(this.openEditListingLockDataModal, { size: 'md' });
+    }
+    console.log("selected listing data", data);
+    this.SelectedLockId= data.lockId;
+    // this.selectedListingName = data.name;
+    // const listingId = data.lockId;
+  }
+
+  saveListingLockData(){
+    console.log("selectedListing", this.selectedListing)
+    const payload = {
+      lockId: this.SelectedLockId,
+      listingId: this.selectedListing.id,
+      listingname: this.selectedListing.name
+    }
+    this.lockService.saveLockData(payload).pipe(take(1)).subscribe({
+      next:(res)=>{
+        console.log(res);
+        this.notification.show(
+          'Listing Updated successfully',
+          'success'
+        );
+        this.loadData();
+        this.openedModal.close();
       },
       error:(err)=>console.log(err)
     })

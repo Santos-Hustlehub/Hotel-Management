@@ -85,6 +85,7 @@ export class StaffComponent implements OnInit{
   @ViewChild(MatSort) sort!: MatSort;
   @ViewChild('filter') filter!: ElementRef;
   @ViewChild(MatMenuTrigger) contextMenu?: MatMenuTrigger;
+  @ViewChild('openLockListModal', {static: true}) openLockListModal!: ElementRef<any>
 
   @ViewChild('UserModal', {static:true}) UserModal!: TemplateRef<any>
   openedModal: any;
@@ -94,6 +95,13 @@ export class StaffComponent implements OnInit{
   uploadedClientDocument: any;
   clientDocumentFileError: any;
   selectedStaff: any;
+  propertiesList: any;
+  hidePassword = true;
+  lockList: any;
+  selectedLock: any;
+  selectedStaffId: any;
+  selectedStaffLockPasscode: any;
+  selectedStaffName: any;
   
 
   constructor(
@@ -112,7 +120,9 @@ export class StaffComponent implements OnInit{
     department: new FormControl(''),
     designation: new FormControl(''),
     gender: new FormControl(''),
-    dob: new FormControl('')
+    dob: new FormControl(''),
+    properties: new FormControl(''),
+    lockPasscode: new FormControl('')
    })
   }
 
@@ -124,7 +134,9 @@ export class StaffComponent implements OnInit{
     },
   ]
   ngOnInit(): void {
-    this.getUsers();
+    this.getStaff();
+    this.getProperties();
+    this.getLocks();
   }
 
   ngOnDestroy() {
@@ -132,8 +144,25 @@ export class StaffComponent implements OnInit{
     this.destroy$.complete();
   }
 
+  getProperties(){
+    this.lockService.getProperties().pipe(take(1)).subscribe({
+      next:(res)=>{
+        this.propertiesList = res;
+        console.log("this.propertiesList::", this.propertiesList)
+      },
+      error:(err)=> console.log(err)
+    })
+  }
+
+  decodeValue(value: string): string {
+  try {
+    return decodeURIComponent(value.replace(/\+/g, ' '));
+  } catch {
+    return value; // fallback
+  }
+}
   refresh() {
-    this.getUsers();
+    this.getStaff();
   }
 
   getDisplayedColumns(): string[] {
@@ -160,7 +189,7 @@ export class StaffComponent implements OnInit{
     this.openedModal = this.modal.open(this.UserModal, {size:'md',windowClass: 'modal-md-lg'});
   }
 
-  getUsers(){
+  getStaff(){
     this.lockService.getStaff().pipe(take(1)).subscribe({
       next:(res:any)=>{
         this.dataSource.data = res;
@@ -187,14 +216,18 @@ export class StaffComponent implements OnInit{
           'success'
         );
         this.openedModal.close();
-        this.getUsers();
+        this.getStaff();
       },
       error:(err)=>console.log(err)
     })
   }
 
   editUser(data:any){
-    this.staffForm.patchValue(data);
+    const patchedData = {
+      ...data,
+      status: data.status === '1' || data.status === 1
+    };
+    this.staffForm.patchValue(patchedData);
     this.selectedStaff = data;
     console.log("this.selectedStaff", this.selectedStaff);
     this.openedModal = this.modal.open(this.UserModal,{size:'md',windowClass: 'modal-md-lg'});
@@ -222,6 +255,62 @@ export class StaffComponent implements OnInit{
 
 
  }
+
+ getLocks(){
+    this.lockService.locks().subscribe({
+          next: (data:any) => {
+            this.lockList = data;
+            console.log("log Devices::", this.dataSource.data);
+            this.isLoading = false;
+          },
+          error: (err) => console.error(err),
+        });
+  }
+
+ openLocksModal(data:any){
+  if (this.openLockListModal) {
+     this.openedModal =  this.modal.open(this.openLockListModal, { size: 'md' });
+    }
+    console.log("locks data::", data);
+    this.selectedStaffId = data.employeeCode;
+    this.selectedStaffLockPasscode = data.lockPasscode;
+    this.selectedStaffName = data.fullName;
+ }
+
+ saveLockPasscodeData() {
+  if (!this.selectedLock || this.selectedLock.length === 0) {
+    console.warn("No locks selected");
+    return;
+  }
+
+  const payload = this.selectedLock.map((lock: any, index: number) => ({
+    staffId: Number(this.selectedStaffId),
+    listingId: lock.listingId,
+    listingname: lock.listingname,
+    lockId: lock.lockId,
+    keyboardPwd: Number(this.selectedStaffLockPasscode),
+    keyboardPwdName: this.selectedStaffName,
+    startDate: Date.now(),
+    endDate:0
+  }));
+
+  console.log("Payload array::", payload);
+
+  this.lockService.saveLockPasscode(payload).pipe(take(1)).subscribe({
+    next: (res) => {
+      console.log("Passcode(s) saved:", res);
+      this.notification.show(
+          'Passcode Updated successfully',
+          'success'
+        );
+        this.openedModal.close();
+        this.selectedLock = [];
+        this.getStaff();
+    },
+    error: (err) => console.error(err)
+  });
+}
+
 
   exportExcel() {
     const exportData = this.dataSource.filteredData.map((x) => ({

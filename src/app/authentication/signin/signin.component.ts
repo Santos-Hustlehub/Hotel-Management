@@ -48,8 +48,8 @@ export class SigninComponent
     return this.authForm.controls;
   }
   adminSet() {
-    this.authForm.get('username')?.setValue('admin@school.org');
-    this.authForm.get('password')?.setValue('admin@123');
+    this.authForm.get('username')?.setValue('loki@hustlehub.xyz');
+    this.authForm.get('password')?.setValue('1234');
   }
   teacherSet() {
     this.authForm.get('username')?.setValue('teacher@school.org');

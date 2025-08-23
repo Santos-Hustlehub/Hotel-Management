@@ -235,6 +235,30 @@ export class NavigationService {
       role: ['Admin'],
       submenu: []
     },
+    {
+      path: '/digital-locks/reservations',
+      title: 'Reservations',
+      iconType: 'material-icons-outlined',
+      icon: 'bedroom_parent',
+      class: '',
+      groupTitle: false,
+      badge: '',
+      badgeClass: '',
+      role: ['Admin'],
+      submenu: []
+    },
+    {
+      path: '/digital-locks/listings',
+      title: 'Listings',
+      iconType: 'material-icons-outlined',
+      icon: 'sort',
+      class: '',
+      groupTitle: false,
+      badge: '',
+      badgeClass: '',
+      role: ['Admin'],
+      submenu: []
+    },
     // Add more routes if needed...
   ];
 
